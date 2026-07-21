@@ -122,7 +122,7 @@ RULES *rules_init( ERR_PARAM *err_p ) {
     rules->rule_number = 0;
     rules->last_node = EPSILON;
 
-    PAGC_CALLOC_STRUC(r_p,RULE_PARAM,1,err_p,NULL) ;
+    PAGC_ALLOC_STRUC(r_p,RULE_PARAM,1,err_p,NULL) ;
     rules->r_p = r_p;
 
     /* -- initialize the statistics record -- */
@@ -149,23 +149,26 @@ RULES *rules_init( ERR_PARAM *err_p ) {
     PAGC_CALLOC_STRUC(o_l,KW **,MAXNODES,err_p,NULL);
     PAGC_CALLOC_STRUC(k_s,KW,MAXRULES,err_p,NULL);
 
-    if ( !initialize_link( err_p ,
-                           o_l ,
-                           EPSILON ) ) {
 
-       /* Cleanup allocated resources */
-       FREE_AND_NULL(o_l);
-       FREE_AND_NULL(k_s);
-       FREE_AND_NULL(r_p);
+	if ( !initialize_link( err_p ,
+                        o_l ,
+                        EPSILON ) ) {
 
-       PAGC_DESTROY_2D_ARRAY(rules -> Trie,NODE,MAXINSYM);
-       rules -> Trie = NULL;
+    /* Cleanup allocated resources */
+    FREE_AND_NULL(o_l);
+    FREE_AND_NULL(k_s);
+    FREE_AND_NULL(r_p);
+    FREE_AND_NULL(r_s);
+    FREE_AND_NULL(Trie);
+    FREE_AND_NULL(Trie[EPSILON]);
 
-       rules_free(rules);
+    PAGC_DESTROY_2D_ARRAY(rules -> Trie,NODE,MAXINSYM);
+    rules -> Trie = NULL;
 
-       return NULL;
+    rules_free(rules);
+
+    return NULL;
     }
-
     rules -> r_p -> rule_space = r_s ;
     rules -> r_p -> key_space = k_s ;
     rules -> r_p -> output_link = o_l ;
